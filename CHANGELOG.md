@@ -4,6 +4,9 @@
 
 ### Breaking changes
 
+`XdgDecorationHandler::decoration_destroyed` is a new mandatory callback, 
+compositors must handle it in order to correctly detect that a toplevels withdrew its previous SSD support declaration.
+
 `wayland::virtual_keyboard` no longer sends key events to focused clients on its
 own. A virtual keyboard is now an regular input device:
 `VirtualKeyboardManagerState::new` requires the state to implement the new
@@ -165,6 +168,10 @@ while using input handle methods that don't affect the grab.) As a result there 
 
 ### Additions
 
+- `TouchHandle::last_down` gives the serial of the last `wl_touch.down` sent to
+  a client, similar to `PointerHandle::last_enter`, so that compositors can
+  accept xdg-activation tokens created after a tap. anvil now does.
+
 - `XWayland::spawn_with_inherited_env` starts `Xwayland` with the compositor's
   whole environment, instead of only `PATH` and
   `XDG_RUNTIME_DIR`. This lets `Xwayland` find GPU drivers installed outside
@@ -310,6 +317,8 @@ default implementations, which result in skipping the new functionality. As such
 - `relocate_element()`: moves an element to a new location in the space without changing the stacking order.
 
 `Output` now has `owns_xdg_output()` which allows you to match an XDG output protocol object with an `Output`.
+
+`Output::create_global_with_filter` creates a `wl_output` global visible only to the clients the filter accepts.
 
 Added `Renderer::invalidate_caches`, which unconditionally drops all renderer-internal caches,
 including entries `Renderer::cleanup_texture_cache` retains while their source buffers are still
